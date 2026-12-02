@@ -1,7 +1,7 @@
-import { app, BrowserWindow, shell, ipcMain } from 'electron'
+import { app, BrowserWindow, shell } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
-import { IPC_CHANNELS } from '@shared/ipc-contract'
+import { registerAppHandlers } from './ipc/handlers/app'
 
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
@@ -41,9 +41,7 @@ app.whenReady().then(() => {
   })
 
   // IPC handlers
-  ipcMain.handle(IPC_CHANNELS.PING, () => {
-    return `pong from main process @ ${new Date().toISOString()}`
-  })
+  registerAppHandlers()
 
   createWindow()
 
