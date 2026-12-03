@@ -1,13 +1,6 @@
 import { registerHandler } from '../registry'
 import { emitToRenderer } from '../emitter'
-
-/**
- * 内存模拟 settings 存储（M0.4 将替换为 electron-store）
- */
-const settingsStore = new Map<string, unknown>([
-  ['theme', 'dark'],
-  ['language', 'zh-CN']
-])
+import { isValidKey, getSetting, setSetting, type AppSettings } from '../../storage/settings'
 
 /**
  * 注册 app 域和 settings 域的 IPC handlers
@@ -24,12 +17,13 @@ export function registerAppHandlers(): void {
   })
 
   registerHandler('settings:get', (_event, payload) => {
-    const value = settingsStore.get(payload.key) ?? null
+    const value = isValidKey(payload.key) ? getSetting(payload.key) : null
     return { value }
   })
 
   registerHandler('settings:set', (_event, payload) => {
-    settingsStore.set(payload.key, payload.value)
+    if (!isValidKey(payload.key)) return { success: false }
+    setSetting(payload.key, payload.value as AppSettings[typeof payload.key])
     return { success: true }
   })
 }

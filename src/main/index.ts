@@ -2,6 +2,8 @@ import { app, BrowserWindow, shell } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { registerAppHandlers } from './ipc/handlers/app'
+import { initDatabase, closeDatabase } from './storage/db'
+import { runMigrations } from './storage/migration'
 
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
@@ -36,6 +38,16 @@ function createWindow(): void {
 app.whenReady().then(() => {
   electronApp.setAppUserModelId('com.deepseek-agent.app')
 
+  // 初始化存储层：数据库连接 + 迁移（失败则退出，不创建窗口）
+  try {
+    initDatabase()
+    runMigrations()
+  } catch (err) {
+    console.error('[storage] 数据库初始化失败，应用退出:', err)
+    app.quit()
+    return
+  }
+
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
   })
@@ -48,6 +60,10 @@ app.whenReady().then(() => {
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
+})
+
+app.on('before-quit', () => {
+  closeDatabase()
 })
 
 app.on('window-all-closed', () => {
