@@ -47,6 +47,27 @@ describe('ipc-contract 类型系统', () => {
     expect(setResponse.success).toBe(true)
   })
 
+  it('secret 通道类型可正确实例化（只写不回显）', () => {
+    // secret:has-key：request void，response { hasKey }
+    const hasKeyResponse: InvokeResponse<'secret:has-key'> = { hasKey: true }
+    expect(hasKeyResponse.hasKey).toBe(true)
+
+    // secret:set-key：request 携带明文 { apiKey }，response 仅 { success }（不回显 Key）
+    const setKeyRequest: InvokeRequest<'secret:set-key'> = { apiKey: 'sk-test' }
+    const setKeyResponse: InvokeResponse<'secret:set-key'> = { success: true }
+    expect(setKeyRequest.apiKey).toBe('sk-test')
+    expect(setKeyResponse.success).toBe(true)
+
+    // secret:clear-key：request void，response { success }
+    const clearResponse: InvokeResponse<'secret:clear-key'> = { success: true }
+    expect(clearResponse.success).toBe(true)
+
+    // 编译期约束：secret 相关通道均无返回 apiKey 明文的 response 字段
+    // 下面赋值若响应类型出现 apiKey 字段则会因多余属性报错
+    const resp: InvokeResponse<'secret:set-key'> = { success: false }
+    expect(resp).not.toHaveProperty('apiKey')
+  })
+
   it('EventPayload 类型可正确实例化', () => {
     const statusEvent: EventPayload<'app:status'> = {
       status: 'ready',

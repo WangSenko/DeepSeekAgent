@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react'
 import { useAppStore } from './stores/appStore'
 import { useIpcEvent } from './hooks/useIpcEvent'
+import { ApiKeySetup } from './components/ApiKeySetup'
 import type { EventPayload } from '@shared/ipc-contract'
 
 function App(): React.JSX.Element {
   const [pingResult, setPingResult] = useState<string>('未测试')
   const [theme, setTheme] = useState<string>('加载中...')
   const [statusEvents, setStatusEvents] = useState<EventPayload<'app:status'>[]>([])
+  const [hasKey, setHasKey] = useState<boolean | null>(null)
   const appName = useAppStore((s) => s.appName)
 
   // 订阅主进程推送的 app:status 事件
@@ -38,10 +40,33 @@ function App(): React.JSX.Element {
     setTheme(newTheme)
   }
 
+  const checkKey = async (): Promise<void> => {
+    try {
+      const result = await window.api.invoke('secret:has-key')
+      setHasKey(result.hasKey)
+    } catch (err) {
+      console.error('检查 API Key 状态失败:', err)
+      setHasKey(false)
+    }
+  }
+
   useEffect(() => {
+    checkKey()
     handlePing()
     loadSettings()
   }, [])
+
+  if (hasKey === null) {
+    return (
+      <div className="container">
+        <p className="subtitle">加载中...</p>
+      </div>
+    )
+  }
+
+  if (hasKey === false) {
+    return <ApiKeySetup onSaved={() => setHasKey(true)} />
+  }
 
   return (
     <div className="container">

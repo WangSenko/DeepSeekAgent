@@ -25,6 +25,19 @@ export interface IpcInvokeMap {
     request: { key: string; value: unknown }
     response: { success: boolean }
   }
+  // 密钥通道：只写不回显，契约层不提供任何返回 API Key 明文的通道
+  'secret:has-key': {
+    request: void
+    response: { hasKey: boolean }
+  }
+  'secret:set-key': {
+    request: { apiKey: string }
+    response: { success: boolean }
+  }
+  'secret:clear-key': {
+    request: void
+    response: { success: boolean }
+  }
 }
 
 // ============================================================

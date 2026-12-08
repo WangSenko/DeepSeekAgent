@@ -2,6 +2,7 @@ import { app, BrowserWindow, shell } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { registerAppHandlers } from './ipc/handlers/app'
+import { registerSecretHandlers } from './ipc/handlers/secret'
 import { initDatabase, closeDatabase } from './storage/db'
 import { runMigrations } from './storage/migration'
 
@@ -54,6 +55,7 @@ app.whenReady().then(() => {
 
   // IPC handlers
   registerAppHandlers()
+  registerSecretHandlers()
 
   createWindow()
 
