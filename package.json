@@ -21,7 +21,8 @@
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "audit:strict": "npm audit --omit=dev --audit-level=high"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",
